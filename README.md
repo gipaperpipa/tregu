@@ -16,6 +16,9 @@ screener, not an exchange.
   municipality; who is starting them; and the Tregu Index, revenue growth of the same
   audited companies year on year, chained, so a change in *who filed* is never read as a
   change in the economy
+- **X-ray** — company groups: who owns, owes and sells to whom, from the notes to their
+  accounts. These figures were read by eye rather than proven by arithmetic; every linked
+  amount opens the page that prints it. Companies only, no private person is named
 - **Sector and municipality pages** — formation, what is being started and where, who
   is starting it, and the audited companies there with their own like-for-like index
 - **Watchlist** — follow a company, sector or municipality; Tregu marks what is new when
