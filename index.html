@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tregu — Kosovo's economy and company fundamentals</title>
-<meta name="description" content="Fundamentals for more than 700 Kosovo companies, read from audited financial statements published by the Ministry of Finance and joined to the ARBK business registry. Every figure shown was proven against the statement’s own arithmetic.">
+<meta name="description" content="Fundamentals for more than 700 Kosovo companies, read from audited financial statements published by the Ministry of Finance and joined to the ARBK business registry. Company figures are shown only where the statement’s own arithmetic proves them; company-group figures are read from the notes and link to their page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -5815,7 +5815,9 @@ function renderGroups() {
     xMini(xN("Marigona Tower"), xBeam(null, [16], SECOND, null, true), xN("Marigona Hill")), "Not open yet: the main figure has only one side"));
   wrap.append(xCard("When a group appears here", null, el("p", { class:"mnote", text:"The companies name each other in their accounts, "
     + "Tregu has both filings for the same year, and the figure that matters is printed by both sides or in a full list of owners. "
-    + "Most filings do not name their partners, so most companies will never have an X-ray." })));
+    + "Most filings do not name their partners, so most companies will never have an X-ray." }),
+    el("p", { class:"mnote", text:"These figures come from the notes, where a statement's own arithmetic cannot prove them as it does elsewhere on Tregu. "
+      + "They were read by eye from the filed pages, and every linked amount opens the page that prints it." })));
   return wrap;
 }
 
