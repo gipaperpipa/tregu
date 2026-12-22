@@ -1710,6 +1710,14 @@ let applyingUrl = false;      // true while state is being set FROM the URL
 let companyPushed = false;    // this company page was entered by a push of ours
 let lastAppliedHash = null;
 
+/* Where each history entry was scrolled to. A page reached by a link opens at the
+   top; Back and Forward return to the place it was left. Every entry carries a
+   number in history.state, which tells a return (numbered) from a new visit by a
+   plain link or a typed address (not numbered yet). */
+const entryNow = () => { try { return history.state ? history.state.n : null; } catch (e) { return null; } };
+let entryNo = entryNow() || 0, lastEntry = entryNo, openAt = 0;
+const scrolledTo = {};
+
 /* Readable in the address bar: colons and commas are legal in a fragment, and
    `c=nm:ge:5,cagr:ge:10` reads; `c=nm%3Age%3A5%2Ccagr…` does not. */
 const enc = v => encodeURIComponent(String(v)).replace(/%3A/gi, ":").replace(/%2C/gi, ",");
@@ -1825,13 +1833,18 @@ function applyUrl() {
   const patch = urlToPatch(hash);
   if (patch.route === "company" && state.route !== "company") state.backRoute = state.route;
   companyPushed = false;
+  const entry = entryNow(), first = renderedPageKey === null;
+  openAt = entry == null ? 0 : scrolledTo[entry] || 0;
   applyingUrl = true;
   try {
     Object.assign(state, { copyStatus:"" }, patch);
     render();
   } finally {
     applyingUrl = false;
+    openAt = 0;
   }
+  entryNo = entry != null ? entry : first ? 0 : ++lastEntry;
+  if (entry == null) try { history.replaceState({ n:entryNo }, ""); } catch (e) { /* a sandboxed frame may refuse */ }
   /* A link that asked for something invalid — FY 1999, an unknown sort, a
      criterion on a metric that does not exist — has been repaired into the
      nearest valid view. The address bar must then say what is on screen, not
@@ -1839,7 +1852,7 @@ function applyUrl() {
      disagrees with the page they saw. */
   const canonical = stateToUrl();
   if (canonical !== hash && !(canonical === "#/" && (hash === "#" || hash === "#/"))) {
-    try { history.replaceState(null, "", canonical); } catch (e) { return; }
+    try { history.replaceState({ n:entryNo }, "", canonical); } catch (e) { return; }
     lastAppliedHash = canonical;
   }
 }
@@ -1850,7 +1863,10 @@ function syncUrl(beforeKey, mode) {
   if (next === (location.hash || "#/")) return;
   const push = mode ? mode === "push" : pageKey() !== beforeKey;
   try {
-    history[push ? "pushState" : "replaceState"](null, "", next);
+    const n = push ? entryNo + 1 : entryNo;
+    history[push ? "pushState" : "replaceState"]({ n }, "", next);
+    entryNo = n;
+    if (push) lastEntry = n;
   } catch (e) {
     return;   // a sandboxed frame may refuse; the page still works without it
   }
@@ -6057,6 +6073,10 @@ function render() {
     && (state.route === "screener" || state.route === "latest");
   const firstRender = renderedPageKey === null;
   const pageChanged = !firstRender && renderedPageKey !== pageKey();
+  /* Read before anything on the page changes: the frame around the view differs
+     between routes, and the browser shifts the scroll to make up for it. */
+  const page = byId("scroll");
+  if (pageChanged) scrolledTo[entryNo] = page.scrollTop;
   const focusKey = focusKeyOf(document.activeElement);
   renderedRoute = state.route;
   renderedPageKey = pageKey();
@@ -6091,6 +6111,7 @@ function render() {
              : state.route === "quality" ? renderQuality(rows)
              : renderScreener(sc, shown, cols, rows);
   byId("view").replaceChildren(next);
+  if (pageChanged) page.scrollTop = openAt;
   pinRankColumn();
   /* The rank column is laid out before the mono face arrives and widens when it
      does, so the offset is taken again once the fonts have settled. */
@@ -6152,6 +6173,7 @@ if (location.hash && location.hash !== "#" && location.hash !== "#/") {
 } else {
   lastAppliedHash = location.hash || "#/";
   render();
+  try { history.replaceState({ n:entryNo }, ""); } catch (e) { /* a sandboxed frame may refuse */ }
 }
 </script>
 </body>
